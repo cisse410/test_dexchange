@@ -32,7 +32,7 @@ export interface Recipient {
  * Les informations sur un transfert
  */
 
-export class Transfert {
+export class Transfer {
   id: string;
   reference: string;
   amount: number;
@@ -44,7 +44,7 @@ export class Transfert {
   total: number;
   status: TransferStatus;
   providerRef?: string;
-  errorCode: string;
+  errorCode?: string;
   createdAt: Date;
-  updateAt: Date;
+  updatedAt: Date;
 }

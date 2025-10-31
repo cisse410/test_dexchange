@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AuditModule } from './audit/audit.module';
 import { TransfersModule } from './transfers/transfers.module';
-import { AuditService } from './audit/audit.service';
 
 @Module({
   imports: [
@@ -10,7 +10,7 @@ import { AuditService } from './audit/audit.service';
       envFilePath: '.env',
     }),
     TransfersModule,
+    AuditModule,
   ],
-  providers: [AuditService],
 })
 export class AppModule {}
