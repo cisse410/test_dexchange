@@ -17,13 +17,13 @@ export class QueryTransfersDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  minAmount?: string;
+  minAmount?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  maxAmount?: string;
+  maxAmount?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
