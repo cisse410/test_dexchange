@@ -16,6 +16,7 @@ async function bootstrap() {
     )
     .setVersion(`1.0`)
     .setContact('Issakha CISSE', 'https://github.com/cisse410', '')
+    .addApiKey({ type: 'apiKey', name: 'x-api-key', in: 'header' }, 'api-key')
     .build();
 
   const documentFactory = () => SwaggerModule.createDocument(app, config);
