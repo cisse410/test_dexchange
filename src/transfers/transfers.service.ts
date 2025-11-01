@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { AuditAction, AuditService } from 'src/audit/audit.service';
 import { CreateTransferDto } from './dto/create-transfer.dto';
@@ -9,15 +13,17 @@ import {
 } from './entities/transfer.entity';
 import { TransfersRepository } from './transfers.repository';
 import { QueryTransfersDto } from './dto/query-transfers.dto';
+import { ProviderSimulator } from './provider.simulator';
 
 @Injectable()
 export class TransfersService {
   /**
-   * Injecter le TransfersRepository et AuditService
+   * Injecter le TransfersRepository et AuditService, ProviderSimulator
    */
   constructor(
     private readonly transfersRepository: TransfersRepository,
     private readonly auditService: AuditService,
+    private readonly providerSimulator: ProviderSimulator,
   ) {}
 
   /**
@@ -152,5 +158,60 @@ export class TransfersService {
     }
 
     return transfer;
+  }
+
+  /**
+   * Traite un transfert (simulation avec provider)
+   */
+  async process(id: string): Promise<Transfer> {
+    //. Récupérer le transfert
+    const transfer = this.findOne(id);
+
+    // Vérifier que le statut permet le traitement
+    const finalStatuses = [
+      TransferStatus.SUCCESS,
+      TransferStatus.FAILED,
+      TransferStatus.CANCELED,
+    ];
+
+    if (finalStatuses.includes(transfer.status)) {
+      throw new ConflictException(
+        `Impossible de traiter un transfert avec le statut ${transfer.status}`,
+      );
+    }
+
+    // Passer le statut à PROCESSING
+    this.transfersRepository.update(id, { status: TransferStatus.PROCESSING });
+    this.auditService.log(AuditAction.TRANSFER_PROCESSING, id, {
+      previousStatus: transfer.status,
+    });
+
+    // Simuler le traitement par le provider (asynchrone, 2-3s)
+    const result = await this.providerSimulator.processTransfer(transfer);
+
+    // Mettre à jour selon le résultat
+    if (result.success) {
+      const updated = this.transfersRepository.update(id, {
+        status: TransferStatus.SUCCESS,
+        providerRef: result.providerRef,
+      });
+
+      this.auditService.log(AuditAction.TRANSFER_SUCCESS, id, {
+        providerRef: result.providerRef,
+      });
+
+      return updated!;
+    } else {
+      const updated = this.transfersRepository.update(id, {
+        status: TransferStatus.FAILED,
+        errorCode: result.errorCode,
+      });
+
+      this.auditService.log(AuditAction.TRANSFER_FAILED, id, {
+        errorCode: result.errorCode,
+      });
+
+      return updated!;
+    }
   }
 }

@@ -44,6 +44,18 @@ export class TransfersRepository {
   }
 
   /**
+   * Met à jour un transfer
+   */
+  update(id: string, updates: Partial<Transfer>): Transfer | undefined {
+    const transfer = this.transfers.get(id);
+    if (!transfer) return undefined;
+
+    const updated = { ...transfer, ...updates, updatedAt: new Date() };
+    this.transfers.set(id, updated);
+    return updated;
+  }
+
+  /**
    * Getter pour acceder a generateReference depuis le service
    */
   getNewReference(): string {
