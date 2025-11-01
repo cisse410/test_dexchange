@@ -1,20 +1,19 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
-import { ApiSecurity } from '@nestjs/swagger';
-import { AuditAction, AuditService } from 'src/audit/audit.service';
+import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { ApiOperation, ApiSecurity, ApiTags } from '@nestjs/swagger';
 import { ApiKeyGuard } from 'src/common/guards/api-key.guard';
+import { CreateTransferDto } from './dto/create-transfer.dto';
+import { TransfersService } from './transfers.service';
 
 @Controller('transfers')
 @UseGuards(ApiKeyGuard)
 @ApiSecurity('api-key')
+@ApiTags('transfers')
 export class TransfersController {
-  constructor(private readonly auditService: AuditService) {}
+  constructor(private readonly transfersService: TransfersService) {}
 
-  @Get('/test')
-  sayHello(): string {
-    this.auditService.log(AuditAction.TRANSFER_CREATED, 'test-transfer-456', {
-      message: "Test du systeme d'audit",
-      source: 'enpoint test',
-    });
-    return 'Une route simple pour tester le guard';
+  @Post()
+  @ApiOperation({ summary: 'Créer un nouveau transfert' })
+  create(@Body() createTransferDto: CreateTransferDto) {
+    return this.transfersService.create(createTransferDto);
   }
 }

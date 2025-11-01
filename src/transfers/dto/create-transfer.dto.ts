@@ -43,5 +43,5 @@ export class CreateTransferDto {
   @ApiProperty({ example: { orderId: 'TRF-20251031-000001' }, required: false })
   @IsObject()
   @IsOptional()
-  metadate?: Record<string, any>;
+  metadata?: Record<string, any>;
 }
