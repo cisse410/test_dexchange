@@ -214,4 +214,30 @@ export class TransfersService {
       return updated!;
     }
   }
+  /**
+   * Annule un transfert (uniquement si PENDING)
+   */
+  cancel(id: string): Transfer {
+    // Récupérer le transfert
+    const transfer = this.findOne(id);
+
+    // Vérifier que le statut est PENDING
+    if (transfer.status !== TransferStatus.PENDING) {
+      throw new ConflictException(
+        `Seuls les transferts PENDING peuvent être annulés. Statut actuel: ${transfer.status}`,
+      );
+    }
+
+    // Passer le statut à CANCELED
+    const updated = this.transfersRepository.update(id, {
+      status: TransferStatus.CANCELED,
+    });
+
+    // Auditer
+    this.auditService.log(AuditAction.TRANSFER_CANCELED, id, {
+      previousStatus: transfer.status,
+    });
+
+    return updated!;
+  }
 }

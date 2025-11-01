@@ -45,4 +45,10 @@ export class TransfersController {
   process(@Param('id') id: string) {
     return this.transfersService.process(id);
   }
+
+  @Post(':id/cancel')
+  @ApiOperation({ summary: 'Annuler un transfert (uniquement si PENDING)' })
+  cancel(@Param('id') id: string) {
+    return this.transfersService.cancel(id);
+  }
 }
