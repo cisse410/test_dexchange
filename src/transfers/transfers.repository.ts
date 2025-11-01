@@ -30,6 +30,13 @@ export class TransfersRepository {
   }
 
   /**
+   * Récupère tous les transfers
+   */
+  findAll(): Map<string, Transfer> {
+    return this.transfers;
+  }
+
+  /**
    * Getter pour acceder a generateReference depuis le service
    */
   getNewReference(): string {

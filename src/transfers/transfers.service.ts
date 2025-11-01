@@ -8,6 +8,7 @@ import {
   TransferStatus,
 } from './entities/transfer.entity';
 import { TransfersRepository } from './transfers.repository';
+import { QueryTransfersDto } from './dto/query-transfers.dto';
 
 @Injectable()
 export class TransfersService {
@@ -67,5 +68,76 @@ export class TransfersService {
 
     // retourner le transfere cree
     return transfer;
+  }
+
+  /**
+   * Récupère la liste des transferts avec filtres et pagination
+   */
+  findAll(query: QueryTransfersDto) {
+    // Recuperer tous les transferts et les convertir en tableau
+    let transfers = Array.from(this.transfersRepository.findAll().values());
+
+    // Appliquer les filtres
+    if (query.status) {
+      transfers = transfers.filter((t) => t.status === query.status);
+    }
+
+    if (query.channel) {
+      transfers = transfers.filter((t) => t.channel === query.channel);
+    }
+
+    if (query.minAmount !== undefined) {
+      transfers = transfers.filter((t) => t.amount >= query.minAmount!);
+    }
+
+    if (query.maxAmount !== undefined) {
+      transfers = transfers.filter((t) => t.amount <= query.maxAmount!);
+    }
+
+    if (query.q) {
+      const searchTerm = query.q.toLowerCase();
+      transfers = transfers.filter(
+        (t) =>
+          t.reference.toLowerCase().includes(searchTerm) ||
+          t.recipient.name.toLowerCase().includes(searchTerm),
+      );
+    }
+
+    // Trier par date de creation (du plus recent au plus ancien)
+    transfers.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+    // Pagination cursor-based
+    let startIndex = 0;
+
+    // Si un cursor est fourni, trouver la position
+    if (query.cursor) {
+      try {
+        const cursorId = Buffer.from(query.cursor, 'base64').toString('utf-8');
+        const cursorIndex = transfers.findIndex((t) => t.id === cursorId);
+
+        if (cursorIndex !== -1) {
+          startIndex = cursorIndex + 1; // Commencer après le cursor
+        }
+      } catch (error) {
+        // Cursor invalide, ignorer
+      }
+    }
+
+    // 5. Limiter le nombre de résultats
+    const limit = query.limit || 10;
+    const items = transfers.slice(startIndex, startIndex + limit);
+
+    // Generer le nextCursor si necessaire
+    let nextCursor: string | null = null;
+    if (items.length === limit && startIndex + limit < transfers.length) {
+      const lastItem = items[items.length - 1];
+      nextCursor = Buffer.from(lastItem.id).toString('base64');
+    }
+
+    return {
+      items,
+      nextCursor,
+      total: transfers.length,
+    };
   }
 }
