@@ -30,6 +30,13 @@ export class TransfersRepository {
   }
 
   /**
+   * Récupère un transfer par ID
+   */
+  findById(id: string): Transfer | undefined {
+    return this.transfers.get(id);
+  }
+
+  /**
    * Récupère tous les transfers
    */
   findAll(): Map<string, Transfer> {

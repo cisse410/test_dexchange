@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { AuditAction, AuditService } from 'src/audit/audit.service';
 import { CreateTransferDto } from './dto/create-transfer.dto';
@@ -139,5 +139,18 @@ export class TransfersService {
       nextCursor,
       total: transfers.length,
     };
+  }
+
+  /**
+   * Récupère un transfert par son ID
+   */
+  findOne(id: string): Transfer {
+    const transfer = this.transfersRepository.findById(id);
+
+    if (!transfer) {
+      throw new NotFoundException(`Transfert avec l'ID ${id} introuvable`);
+    }
+
+    return transfer;
   }
 }
